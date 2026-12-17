@@ -115,7 +115,7 @@ AJAX-эндпоинты `/delete`, `/flush` возвращают plain-text (к�
       `AppRouter::init()` → `Routes::register()` → `dispatch()`.
 - [x] Загрузчик `ralph.yaml`: `RALPH_CONFIG` → `ralph.yaml` в корне; дефолты в
       `App\App::getDefaultConfig()`; относительные пути от каталога конфига.
-- [x] Ключи конфига: `auth.required`, `auth.sqlite_path`, `servers`, `seperator`,
+- [x] Ключи конфига: `auth.required`, `auth.sqlite_path`, `servers`, `separator`,
       `showEmptyNamespaceAsKey`, `hideEmptyDBs`, `faster`, `maxkeylen`,
       `count_elements_page`, `keys`, `scansize`, `scanmax`, `serialization`.
 - [x] Сервисы: `RedisManager`, `RedisConnection`, `KeyService`, `Formatter`,

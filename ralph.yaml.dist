@@ -42,7 +42,7 @@ servers:
     # allow FLUSHDB from the UI (requires filter: '*')
     flush: false
 
-seperator: ':'
+separator: ':'
 showEmptyNamespaceAsKey: false
 hideEmptyDBs: false
 faster: false

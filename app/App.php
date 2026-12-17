@@ -57,7 +57,7 @@ final class App extends BaseApp
                 ],
             ],
             'servers' => [],
-            'seperator' => ':',
+            'separator' => ':',
             'showEmptyNamespaceAsKey' => false,
             'hideEmptyDBs' => false,
             'faster' => false,
@@ -76,18 +76,18 @@ final class App extends BaseApp
      */
     public static function boot(?string $configFile = null): static
     {
-        if (static::$booted instanceof self) {
-            return static::$booted;
+        if (App::$booted instanceof self) {
+            return App::$booted;
         }
 
-        static::setApplicationClass(static::class);
+        App::setApplicationClass(App::class);
 
-        $resolved = static::resolveConfigFile($configFile);
-        $app = static::getInstance([$resolved]);
+        $resolved = App::resolveConfigFile($configFile);
+        $app = App::getInstance([$resolved]);
 
         $app->configFile = $resolved;
         $app->baseDir = dirname($resolved);
-        static::$booted = $app;
+        App::$booted = $app;
 
         $app->normalizePaths();
         $app->bootLogger();

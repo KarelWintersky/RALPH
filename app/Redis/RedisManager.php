@@ -89,7 +89,7 @@ final class RedisManager
             }
         }
 
-        $server['seperator'] = (string)($server['seperator'] ?? $this->app->getConfig('seperator', ':'));
+        $server['separator'] = (string)($server['separator'] ?? $this->app->getConfig('separator', ':'));
         $server['keys'] = (bool)($server['keys'] ?? $this->app->getConfig('keys', false));
         $server['scansize'] = (int)($server['scansize'] ?? $this->app->getConfig('scansize', 1000));
         $server['scanmax'] = (int)($server['scanmax'] ?? $this->app->getConfig('scanmax', 0));

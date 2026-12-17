@@ -81,8 +81,8 @@ fastcgi_param RALPH_CONFIG /var/www/ralph/ralph.yaml;
 | `auth.remember_cookie_name` | Имя cookie remember-me | `ralph_remember` |
 | `auth.remember_ttl` | Время жизни remember-me, сек | `2592000` |
 | `auth.cookie.*` | `path`, `domain`, `secure` (`auto`/bool), `httponly`, `samesite` | `path=/`, `secure=auto`, `httponly=true`, `samesite=Lax` |
-| `servers[]` | Список серверов Redis (`name`, `host`, `port`, `auth`, `scheme`, `path`, `db`, `databases`, `filter`, `hide`, `flush`, `charset`, `keys`, `seperator`, `scansize`, `scanmax`, `serialization`) | — |
-| `seperator` | Разделитель namespace по умолчанию | `:` |
+| `servers[]` | Список серверов Redis (`name`, `host`, `port`, `auth`, `scheme`, `path`, `db`, `databases`, `filter`, `hide`, `flush`, `charset`, `keys`, `separator`, `scansize`, `scanmax`, `serialization`) | — |
+| `separator` | Разделитель namespace по умолчанию | `:` |
 | `showEmptyNamespaceAsKey` | Показывать пустой namespace как ключ | `false` |
 | `hideEmptyDBs` | Скрывать пустые БД | `false` |
 | `faster` | Не запрашивать типы/длины ключей в дереве | `false` |

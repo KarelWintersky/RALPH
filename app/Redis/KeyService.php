@@ -68,7 +68,7 @@ final class KeyService
     {
         $fetched = $this->fetchKeys();
         $keys = $fetched['keys'];
-        $separator = (string)$this->connection->get('seperator', ':');
+        $separator = (string)$this->connection->get('separator', ':');
 
         $raw = [];
         foreach ($keys as $key) {
