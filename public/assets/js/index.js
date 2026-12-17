@@ -82,13 +82,13 @@ $(function() {
 
   $('#server').change(function(e) {
     // always show overview when switching server, only keep var s (old database index might not exist on new server)
-    location.href = '/overview?s=' + encodeURIComponent(e.target.value);
+    location.href = '/?s=' + encodeURIComponent(e.target.value);
   });
 
 
   $('#database').change(function(e) {
     // always show overview when switching db, only keep vars s and d (whatever we are doing (show/edit key) won't be valid on new db)
-    location.href = '/overview?s=' + encodeURIComponent($('#server').val()) + '&d=' + encodeURIComponent(e.target.value);
+    location.href = '/?s=' + encodeURIComponent($('#server').val()) + '&d=' + encodeURIComponent(e.target.value);
   });
 
 
@@ -106,7 +106,7 @@ $(function() {
 
   $('#btn_server_filter').click(function() {
     var filter = $('#server_filter').val();
-    var url = '/overview?s=' + encodeURIComponent($('#server').val()) + '&d=' + encodeURIComponent($('#database').val() || '') + '&filter=' + encodeURIComponent(filter);
+    var url = '/?s=' + encodeURIComponent($('#server').val()) + '&d=' + encodeURIComponent($('#database').val() || '') + '&filter=' + encodeURIComponent(filter);
     location.href = url;
   });
 

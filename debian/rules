@@ -1,0 +1,16 @@
+#!/usr/bin/make -f
+
+PACKAGE = ralph
+WWW_DIR = var/www/ralph
+
+%:
+	dh $@
+
+override_dh_auto_build:
+	composer install --no-dev --optimize-autoloader --no-interaction
+
+override_dh_auto_install:
+	install -d debian/$(PACKAGE)/$(WWW_DIR)
+	cp -a app public templates composer.json composer.lock ralph.yaml.dist admin_register.php LICENSE README.md debian/$(PACKAGE)/$(WWW_DIR)/
+	cp -rL vendor debian/$(PACKAGE)/$(WWW_DIR)/vendor
+	install -d debian/$(PACKAGE)/$(WWW_DIR)/cache debian/$(PACKAGE)/$(WWW_DIR)/logs

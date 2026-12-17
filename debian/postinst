@@ -1,0 +1,71 @@
+#!/bin/sh
+
+set -e
+
+WWW_ROOT=/var/www/ralph/
+
+get_nginx_user() {
+    local nginx_conf="/etc/nginx/nginx.conf"
+    local default_user="www-data"
+
+    if [ ! -f "$nginx_conf" ]; then
+        echo "$default_user"
+        return 0
+    fi
+
+    local nginx_user=$(grep -E '^\s*user\s+' "$nginx_conf" | head -1 | awk '{print $2}' | tr -d ';' 2>/dev/null || true)
+
+    if [ -n "$nginx_user" ]; then
+        echo "$nginx_user"
+    else
+        echo "$default_user"
+    fi
+}
+
+case "$1" in
+    configure)
+        if [ ! -d "$WWW_ROOT" ]; then
+            echo "postinst can't find path: $WWW_ROOT!" >&2
+            exit 1
+        fi
+
+        NGINX_USER=$(get_nginx_user)
+
+        if [ ! -f "$WWW_ROOT/ralph.yaml" ] && [ -f "$WWW_ROOT/ralph.yaml.dist" ]; then
+            cp "$WWW_ROOT/ralph.yaml.dist" "$WWW_ROOT/ralph.yaml"
+            chown "$NGINX_USER":"$NGINX_USER" "$WWW_ROOT/ralph.yaml"
+            chmod 640 "$WWW_ROOT/ralph.yaml"
+        fi
+
+        if [ ! -f "$WWW_ROOT/ralph.sqlite" ]; then
+            touch "$WWW_ROOT/ralph.sqlite"
+        fi
+        chown "$NGINX_USER":"$NGINX_USER" "$WWW_ROOT/ralph.sqlite"
+        chmod 660 "$WWW_ROOT/ralph.sqlite"
+
+        find "$WWW_ROOT" -type f -exec chmod 644 {} \;
+        find "$WWW_ROOT" -type d -exec chmod 755 {} \;
+
+        for dir in cache logs; do
+            mkdir -p "$WWW_ROOT/$dir"
+            chown -R "$NGINX_USER":"$NGINX_USER" "$WWW_ROOT/$dir"
+            chmod 775 "$WWW_ROOT/$dir"
+        done
+
+        chmod 640 "$WWW_ROOT/ralph.yaml" 2>/dev/null || true
+        chmod 660 "$WWW_ROOT/ralph.sqlite" 2>/dev/null || true
+        chmod 755 "$WWW_ROOT/admin_register.php" 2>/dev/null || true
+    ;;
+
+    abort-upgrade|abort-remove|abort-deconfigure)
+    ;;
+
+    *)
+        echo "postinst called with unknown argument \`$1'" >&2
+        exit 1
+    ;;
+esac
+
+#DEBHELPER#
+
+exit 0

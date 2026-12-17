@@ -1,0 +1,19 @@
+Source: ralph
+Section: web
+Priority: optional
+Maintainer: Karel Wintersky <karel.wintersky@gmail.com>
+Build-Depends: debhelper-compat (= 13), composer
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+
+Package: ralph
+Architecture: all
+Depends: php-cli, php-curl, php-intl, php-mbstring, php-sqlite3, php-xml, ${misc:Depends}
+Recommends: nginx | apache2, redis-server
+Description: Redis administration web interface built on Arris µFramework
+ RALPH is a web interface to manage Redis databases, rewritten on top of the
+ Arris µFramework with Smarty templates and Arris.Auth authentication.
+ .
+ Features: key tree with namespaces, view/edit/rename/delete/TTL operations,
+ import/export (Redis commands and JSON), INFO/overview pages, optional
+ email/password login backed by SQLite.

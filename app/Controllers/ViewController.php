@@ -42,6 +42,9 @@ final class ViewController extends BaseController
         if ($filter !== null && $filter !== '') {
             $base['filter'] = (string)$filter;
         }
+        if ($raw) {
+            $base['raw'] = '1';
+        }
 
         $vars = [
             'title' => 'View',
