@@ -34,7 +34,7 @@ $(function() {
             csrf: phpRedisAdmin_csrfToken
           },
           success: function(url) {
-            top.location.href = top.location.pathname+url;
+            top.location.href = url;
           }
         });
       }
@@ -50,67 +50,45 @@ $(function() {
             csrf: phpRedisAdmin_csrfToken
           },
           success: function(url) {
-            top.location.href = top.location.pathname+url;
+            top.location.href = url;
+          }
+        });
+      }
+    } else if (e.currentTarget.id === 'flush') {
+      e.preventDefault();
+
+      if (confirm('Are you sure you want to delete all keys in this database?')) {
+        $.ajax({
+          type: "POST",
+          url: this.href,
+          data: {
+            post: 1,
+            csrf: phpRedisAdmin_csrfToken
+          },
+          success: function() {
+            window.location.reload();
           }
         });
       }
     } else {
-      if (e.currentTarget.href.indexOf('/?') == -1) {
-        return;
-      }
-
       e.preventDefault();
 
-      var href;
-
-      if ((e.currentTarget.href.indexOf('?') == -1) ||
-          (e.currentTarget.href.indexOf('?') == (e.currentTarget.href.length - 1))) {
-        href = 'overview.php';
-      } else {
-        href = e.currentTarget.href.substr(e.currentTarget.href.indexOf('?') + 1);
-
-        if (href.indexOf('&') != -1) {
-          href = href.replace('&', '.php?');
-        } else {
-          href += '.php';
-        }
-      }
-
-      if (href.indexOf('flush.php') == 0) {
-        if (confirm('Are you sure you want to delete all keys in this database?')) {
-          $.ajax({
-            type: "POST",
-            url: href,
-            data: {
-              post: 1,
-              csrf: phpRedisAdmin_csrfToken
-            },
-            success: function() {
-              window.location.reload();
-            }
-          });
-        }
-      } else {
-        $('#iframe').attr('src', href);
-      }
+      $('#iframe').attr('src', this.href);
 
       $('li.current').removeClass('current');
-      $(this).parent().addClass('current');
+      $(this).closest('li').addClass('current');
     }
   });
 
   $('#server').change(function(e) {
     // always show overview when switching server, only keep var s (old database index might not exist on new server)
-    const base = location.href.split('?', 1)[0];
-    location.href = base + '?overview&s=' + e.target.value;
+    location.href = '/overview?s=' + encodeURIComponent(e.target.value);
   });
 
 
   $('#database').change(function(e) {
     // always show overview when switching db, only keep vars s and d (whatever we are doing (show/edit key) won't be valid on new db)
-    // Take the server from the selector: the URL has no s= after e.g. ?overview, and match() would return null
-    const base = location.href.split('?', 1)[0];
-    location.href = base + '?overview&s=' + $('#server').val() + '&d=' + e.target.value;
+    location.href = '/overview?s=' + encodeURIComponent($('#server').val()) + '&d=' + encodeURIComponent(e.target.value);
   });
 
 
@@ -128,7 +106,8 @@ $(function() {
 
   $('#btn_server_filter').click(function() {
     var filter = $('#server_filter').val();
-    location.href = top.location.pathname + '?overview&s=' + $('#server').val() + '&d=' + ($('#database').val() || '') + '&filter=' + filter;
+    var url = '/overview?s=' + encodeURIComponent($('#server').val()) + '&d=' + encodeURIComponent($('#database').val() || '') + '&filter=' + encodeURIComponent(filter);
+    location.href = url;
   });
 
   $('#server_filter').keydown(function(e){

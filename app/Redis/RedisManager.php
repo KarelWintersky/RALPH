@@ -103,6 +103,7 @@ final class RedisManager
 
         $server['hide'] = (bool)($server['hide'] ?? $this->app->getConfig('hideEmptyDBs', false));
         $server['flush'] = (bool)($server['flush'] ?? false);
+        $server['faster'] = (bool)($server['faster'] ?? $this->app->getConfig('faster', false));
 
         return $server;
     }
