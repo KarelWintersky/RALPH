@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 use App\App;
 use App\Exceptions\HttpException;
+use App\Exceptions\RedisConnectionException;
 use App\Http\Routes;
 use Arris\AppRouter;
 use Arris\Exceptions\AppRouterMethodNotAllowedException;
@@ -20,6 +21,7 @@ try {
 } catch (Throwable $e) {
     $status = match (true) {
         $e instanceof HttpException => $e->statusCode(),
+        $e instanceof RedisConnectionException => 503,
         $e instanceof AppRouterNotFoundException => 404,
         $e instanceof AppRouterMethodNotAllowedException => 405,
         default => 500,

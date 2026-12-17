@@ -1,3 +1,10 @@
+ralph (0.0.7) unstable; urgency=medium
+
+  * Fix Redis connection error page message and 503 status.
+  * Document flush option in ralph.yaml.dist.
+
+ -- Karel Wintersky <karel.wintersky@gmail.com>  Fri, 18 Dec 2026 00:10:00 +0300
+
 ralph (0.0.6) unstable; urgency=medium
 
   * Initial package: Arris-based rewrite of phpRedisAdmin.

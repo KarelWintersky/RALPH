@@ -236,6 +236,7 @@ final class App extends BaseApp
         $message = match (true) {
             $status === 404 => 'The requested page was not found.',
             $e instanceof \App\Exceptions\HttpException && $e->statusCode() < 500 => $e->getMessage(),
+            $e instanceof \App\Exceptions\RedisConnectionException => 'Cannot connect to Redis: ' . $e->getMessage(),
             default => 'An error occurred.',
         };
 

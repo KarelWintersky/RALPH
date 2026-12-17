@@ -39,6 +39,8 @@ servers:
     scheme: tcp
     path: ''
     hide: false
+    # allow FLUSHDB from the UI (requires filter: '*')
+    flush: false
 
 seperator: ':'
 showEmptyNamespaceAsKey: false
