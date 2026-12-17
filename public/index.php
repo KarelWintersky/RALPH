@@ -9,7 +9,14 @@ use Arris\AppRouter;
 use Arris\Exceptions\AppRouterMethodNotAllowedException;
 use Arris\Exceptions\AppRouterNotFoundException;
 
-require dirname(__DIR__) . '/vendor/autoload.php';
+$ralphRoot = dirname(__DIR__);
+$ralphPhar = $ralphRoot . '/ralph.phar';
+
+if (is_file($ralphPhar)) {
+    require $ralphPhar;
+} else {
+    require $ralphRoot . '/vendor/autoload.php';
+}
 
 try {
     $app = App::boot();

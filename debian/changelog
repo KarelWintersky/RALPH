@@ -1,3 +1,10 @@
+ralph (0.0.11) unstable; urgency=medium
+
+  * Support running from ralph.phar: index.php and admin_register.php load the PHAR when present, otherwise vendor/autoload.php.
+  * Resolve config root and bundled templates paths when running inside PHAR.
+
+ -- Karel Wintersky <karel.wintersky@gmail.com>  Fri, 18 Dec 2026 00:50:00 +0300
+
 ralph (0.0.10) unstable; urgency=medium
 
   * Rename legacy config key seperator to separator (no fallback).

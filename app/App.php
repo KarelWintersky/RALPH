@@ -97,6 +97,29 @@ final class App extends BaseApp
     }
 
     /**
+     * Whether the application code is executing from inside a PHAR.
+     */
+    private static function isRunningFromPhar(): bool
+    {
+        return str_starts_with(__DIR__, 'phar://');
+    }
+
+    /**
+     * Filesystem root of the project (directory containing ralph.yaml / ralph.phar).
+     */
+    private static function appRoot(): string
+    {
+        if (self::isRunningFromPhar()) {
+            $phar = \Phar::running(false);
+            if ($phar !== '') {
+                return dirname($phar);
+            }
+        }
+
+        return dirname(__DIR__);
+    }
+
+    /**
      * Config path resolution: explicit argument -> RALPH_CONFIG env -> ./ralph.yaml.
      */
     private static function resolveConfigFile(?string $configFile): string
@@ -105,7 +128,7 @@ final class App extends BaseApp
         if ($configFile === null || $configFile === '') {
             $configFile = ($envPath !== false && $envPath !== '')
                 ? $envPath
-                : dirname(__DIR__) . '/ralph.yaml';
+                : self::appRoot() . '/ralph.yaml';
         }
 
         $resolved = realpath($configFile);
@@ -118,12 +141,26 @@ final class App extends BaseApp
 
     /**
      * Resolve relative paths from the config against the directory containing ralph.yaml.
+     * Templates bundled into the PHAR stay inside the PHAR; writable paths
+     * (cache, logs, sqlite) always resolve on the real filesystem.
      */
     private function normalizePaths(): void
     {
+        $pharRoot = self::isRunningFromPhar() ? dirname(__DIR__) : '';
+
         foreach (['paths.templates', 'paths.cache', 'paths.logs', 'auth.sqlite_path'] as $key) {
             $value = $this->getConfig($key);
-            if (is_string($value) && $value !== '' && !str_starts_with($value, '/')) {
+            if (!is_string($value) || $value === '') {
+                continue;
+            }
+
+            if (str_starts_with($value, '/') || str_starts_with($value, 'phar://')) {
+                continue;
+            }
+
+            if ($key === 'paths.templates' && $pharRoot !== '') {
+                $this->setConfig($key, $pharRoot . '/' . ltrim($value, '/'));
+            } else {
                 $this->setConfig($key, $this->baseDir . '/' . ltrim($value, '/'));
             }
         }

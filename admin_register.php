@@ -23,7 +23,12 @@ if (PHP_SAPI !== 'cli') {
     exit("CLI only\n");
 }
 
-require __DIR__ . '/vendor/autoload.php';
+$ralphPhar = __DIR__ . '/ralph.phar';
+if (is_file($ralphPhar)) {
+    require $ralphPhar;
+} else {
+    require __DIR__ . '/vendor/autoload.php';
+}
 
 function ralph_usage(): void
 {
