@@ -17,9 +17,8 @@ final class ViewController extends BaseController
         $s = $request('s')->raw();
         $d = $request('d')->raw();
         $filter = $request('filter')->raw();
-        $raw = $request('raw')->raw() !== null;
-        $key = $request('key')->raw();
-        $key = is_scalar($key) ? (string)$key : '';
+        $raw = array_key_exists('raw', $_GET);
+        $key = array_key_exists('key', $_GET) ? (string)$_GET['key'] : '';
 
         $manager = new RedisManager($this->app);
         $serverIndex = $manager->resolveServerIndex(is_string($s) ? $s : null);

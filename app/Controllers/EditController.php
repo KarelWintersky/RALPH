@@ -20,11 +20,11 @@ final class EditController extends BaseController
 
         $type = (string)($get('type')->raw() ?? '');
         $key = (string)($get('key')->raw() ?? '');
-        $hkey = $get('hkey')->raw();
-        $index = $get('index')->raw();
-        $valueParam = $get('value')->raw();
-        $score = $get('score')->raw();
-        $raw = $get('raw')->raw() !== null;
+        $hkey = array_key_exists('hkey', $_GET) ? (string)$_GET['hkey'] : null;
+        $index = array_key_exists('index', $_GET) ? (string)$_GET['index'] : null;
+        $valueParam = array_key_exists('value', $_GET) ? (string)$_GET['value'] : null;
+        $score = array_key_exists('score', $_GET) ? (string)$_GET['score'] : null;
+        $raw = array_key_exists('raw', $_GET);
 
         $edit = $this->isEditMode($type, $key, $hkey, $index, $valueParam);
 
@@ -70,16 +70,15 @@ final class EditController extends BaseController
         $charsetRaw = $connection->get('charset', false);
         $charset = is_string($charsetRaw) && $charsetRaw !== '' ? $charsetRaw : null;
 
-        $typeRaw = $post('type')->raw();
-        $keyRaw = $post('key')->raw();
-        $valueRaw = $post('value')->raw();
-        if ($typeRaw === null || $keyRaw === null || $valueRaw === null) {
+        if (!array_key_exists('type', $_POST)
+            || !array_key_exists('key', $_POST)
+            || !array_key_exists('value', $_POST)) {
             throw new BadRequestException('Missing form data');
         }
 
-        $type = (string)$typeRaw;
-        $keyRaw = (string)$keyRaw;
-        $valueRaw = (string)$valueRaw;
+        $type = (string)$_POST['type'];
+        $keyRaw = (string)$_POST['key'];
+        $valueRaw = (string)$_POST['value'];
 
         $maxKeyLen = (int)$this->app->getConfig('maxkeylen', 100);
         if (strlen($keyRaw) > $maxKeyLen) {
@@ -89,9 +88,9 @@ final class EditController extends BaseController
         $edit = $this->isEditMode(
             $type,
             (string)($get('key')->raw() ?? ''),
-            $get('hkey')->raw(),
-            $get('index')->raw(),
-            $get('value')->raw()
+            array_key_exists('hkey', $_GET) ? (string)$_GET['hkey'] : null,
+            array_key_exists('index', $_GET) ? (string)$_GET['index'] : null,
+            array_key_exists('value', $_GET) ? (string)$_GET['value'] : null
         );
 
         $key = Formatter::input($keyRaw, $charset);

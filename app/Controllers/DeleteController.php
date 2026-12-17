@@ -32,27 +32,28 @@ final class DeleteController extends BaseController
         }
         $client = $connection->client();
 
-        $key = $get('key')->raw();
-        if ($key !== null) {
-            $key = (string)$key;
+        if (array_key_exists('key', $_GET)) {
+            $key = (string)$_GET['key'];
             $connection->requireKeyInServerFilter($key);
-            $type = (string)($get('type')->raw() ?? 'string');
+            $type = array_key_exists('type', $_GET) && $_GET['type'] !== ''
+                ? (string)$_GET['type']
+                : 'string';
 
             if ($type === 'string') {
                 $client->del($key);
-            } elseif ($type === 'hash' && $get('hkey')->raw() !== null) {
-                $client->hDel($key, (string)$get('hkey')->raw());
-            } elseif ($type === 'list' && $get('index')->raw() !== null) {
-                $index = (int)$get('index')->raw();
+            } elseif ($type === 'hash' && array_key_exists('hkey', $_GET)) {
+                $client->hDel($key, (string)$_GET['hkey']);
+            } elseif ($type === 'list' && array_key_exists('index', $_GET)) {
+                $index = (int)$_GET['index'];
                 $marker = Formatter::randomString(69);
                 $client->lSet($key, $index, $marker);
                 $client->lRem($key, 1, $marker);
-            } elseif ($type === 'set' && $get('value')->raw() !== null) {
-                $value = (string)$get('value')->raw();
+            } elseif ($type === 'set' && array_key_exists('value', $_GET)) {
+                $value = (string)$_GET['value'];
                 $stored = $connection->encodeOrDecode('save', $key, $value);
                 $client->sRem($key, (string)$stored);
-            } elseif ($type === 'zset' && $get('value')->raw() !== null) {
-                $value = (string)$get('value')->raw();
+            } elseif ($type === 'zset' && array_key_exists('value', $_GET)) {
+                $value = (string)$_GET['value'];
                 $stored = $connection->encodeOrDecode('save', $key, $value);
                 $client->zRem($key, (string)$stored);
             }
@@ -61,9 +62,8 @@ final class DeleteController extends BaseController
             return;
         }
 
-        $tree = $get('tree')->raw();
-        if ($tree !== null) {
-            $tree = (string)$tree;
+        if (array_key_exists('tree', $_GET)) {
+            $tree = (string)$_GET['tree'];
             if ($tree === '') {
                 throw new BadRequestException('Empty tree selection.');
             }
@@ -84,10 +84,9 @@ final class DeleteController extends BaseController
             return;
         }
 
-        if ($get('batch_del')->raw() !== null) {
-            $post = Request::import($_POST);
-            $selected = $post('selected_keys')->raw();
-            if ($selected === null || $selected === '') {
+        if (array_key_exists('batch_del', $_GET)) {
+            $selected = $_POST['selected_keys'] ?? null;
+            if (!is_string($selected) || $selected === '') {
                 throw new BadRequestException('No keys to delete');
             }
 

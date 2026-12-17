@@ -36,7 +36,10 @@ final class AuthController extends BaseController
         $email = $request('email')->trim()->asString();
         $password = $request('password')->asString();
         $remember = $request('remember')->asBool();
-        $return = $this->safeReturn($request('return')->raw() ?? ($_GET['return'] ?? '/'));
+        $postReturn = isset($_POST['return']) && is_string($_POST['return']) && $_POST['return'] !== ''
+            ? $_POST['return']
+            : null;
+        $return = $this->safeReturn($postReturn ?? ($_GET['return'] ?? '/'));
 
         try {
             $this->app->authService()->auth()->login($email, $password, $remember);

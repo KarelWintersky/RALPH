@@ -23,9 +23,8 @@ final class ExportController extends BaseController
             $get('filter')->raw()
         );
 
-        $keyRaw = $get('key')->raw();
-        $key = is_scalar($keyRaw) ? (string)$keyRaw : '';
-        $hasKey = $keyRaw !== null;
+        $hasKey = array_key_exists('key', $_GET);
+        $key = $hasKey ? (string)$_GET['key'] : '';
 
         if ($hasKey) {
             $connection->requireKeyInServerFilter($key);
@@ -43,7 +42,10 @@ final class ExportController extends BaseController
             $actionParams['filter'] = $filter;
         }
 
-        $type = (string)($get('type')->raw() ?? 'redis');
+        $type = (string)$get('type')->raw();
+        if ($type === '') {
+            $type = 'redis';
+        }
 
         $this->renderPage('pages/export.tpl', [
             'title' => 'Export',
@@ -67,17 +69,19 @@ final class ExportController extends BaseController
             $get('filter')->raw()
         );
 
-        $keyRaw = $get('key')->raw();
-        $key = is_scalar($keyRaw) ? (string)$keyRaw : '';
-        $hasKey = $keyRaw !== null;
+        $hasKey = array_key_exists('key', $_GET);
+        $key = $hasKey ? (string)$_GET['key'] : '';
 
         if ($hasKey) {
             $connection->requireKeyInServerFilter($key);
         }
 
-        $type = (string)($post('type')->raw() ?? 'redis');
-        $filter = trim((string)($post('filter')->raw() ?? ''));
-        $transform = trim((string)($post('transform')->raw() ?? ''));
+        $type = (string)$post('type')->raw();
+        if ($type === '') {
+            $type = 'redis';
+        }
+        $filter = trim((string)$post('filter')->raw());
+        $transform = trim((string)$post('transform')->raw());
 
         $client = $connection->client();
 
