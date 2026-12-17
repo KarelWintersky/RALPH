@@ -3,22 +3,15 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
-use App\App;
-use Arris\Presenter\Template;
-
-final class HomeController
+final class HomeController extends BaseController
 {
     public function index(): void
     {
-        $app = App::boot();
+        $appName = (string)$this->app->getConfig('app.name', 'RALPH');
 
-        $template = $app->presenter();
-        $template->setTemplate('pages/home.tpl');
-        $template->setRenderType(Template::CONTENT_TYPE_HTML);
-        $template->assign([
-            'title' => $app->getConfig('app.name', 'RALPH'),
+        $this->renderPage('pages/home.tpl', [
+            'title' => $appName,
+            'page_title' => $appName,
         ]);
-
-        echo $template->render();
     }
 }

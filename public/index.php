@@ -2,6 +2,8 @@
 declare(strict_types=1);
 
 use App\App;
+use App\Exceptions\HttpException;
+use App\Http\Routes;
 use Arris\AppRouter;
 use Arris\Exceptions\AppRouterMethodNotAllowedException;
 use Arris\Exceptions\AppRouterNotFoundException;
@@ -10,12 +12,14 @@ require dirname(__DIR__) . '/vendor/autoload.php';
 
 try {
     $app = App::boot();
+    $app->startHttp();
 
     AppRouter::init(logger: $app->logger());
-    require dirname(__DIR__) . '/app/Http/Routes.php';
+    Routes::register($app);
     AppRouter::dispatch();
 } catch (Throwable $e) {
     $status = match (true) {
+        $e instanceof HttpException => $e->statusCode(),
         $e instanceof AppRouterNotFoundException => 404,
         $e instanceof AppRouterMethodNotAllowedException => 405,
         default => 500,

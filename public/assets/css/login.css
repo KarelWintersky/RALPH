@@ -114,3 +114,8 @@ h2 {
     border-radius: 5px;
     margin: 20px;
 }
+
+.login-remember {
+    margin: 0 0 12px;
+    font-size: 13px;
+}

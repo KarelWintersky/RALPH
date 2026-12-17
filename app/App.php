@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App;
 
+use App\Auth\AuthService;
 use Arris\App as BaseApp;
 use Arris\AppLogger;
 use Arris\AppLogger\Monolog\Handler\StreamHandler;
@@ -21,6 +22,7 @@ final class App extends BaseApp
 
     private string $configFile = '';
     private string $baseDir = '';
+    private ?AuthService $authService = null;
 
     /**
      * Defaults for ralph.yaml. Values from the YAML file override these;
@@ -42,7 +44,9 @@ final class App extends BaseApp
                 'required' => false,
                 'sqlite_path' => 'ralph.sqlite',
                 'session_name' => 'ralph',
+                'remember_cookie_name' => 'ralph_remember',
                 'remember_ttl' => 2592000,
+                'allow_insecure_http' => false,
                 'cookie' => [
                     'path' => '/',
                     'domain' => '',
@@ -159,6 +163,19 @@ final class App extends BaseApp
         return AppLogger::scope($scope);
     }
 
+    /**
+     * HTTP-specific bootstrap: start the session (and auth storage when required).
+     */
+    public function startHttp(): void
+    {
+        $this->authService()->startSession();
+    }
+
+    public function authService(): AuthService
+    {
+        return $this->authService ??= new AuthService($this);
+    }
+
     public function presenter(array $options = []): Template
     {
         return Template::make(array_merge([
@@ -194,6 +211,11 @@ final class App extends BaseApp
         $template->setTemplate('pages/error.tpl');
         $template->setRenderType(Template::CONTENT_TYPE_HTML);
         $template->assign([
+            'app_name' => (string)$this->getConfig('app.name', 'RALPH'),
+            'page_title' => ($status === 404 ? 'Not Found' : 'Error') . ' - ' . $this->getConfig('app.name', 'RALPH'),
+            'css' => ['common'],
+            'js' => ['jquery'],
+            'csrf_token' => session_status() === PHP_SESSION_ACTIVE ? ($_SESSION['_csrf_token'] ?? '') : '',
             'title' => $status === 404 ? 'Not Found' : 'Error',
             'status' => $status,
             'message' => $status === 404 ? 'The requested page was not found.' : 'An error occurred.',

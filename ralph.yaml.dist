@@ -18,8 +18,11 @@ auth:
   required: false
   sqlite_path: ralph.sqlite
   session_name: ralph
+  remember_cookie_name: ralph_remember
   # remember-me lifetime, seconds (0 = disabled)
   remember_ttl: 2592000
+  # allow login over plain HTTP (auto-allowed for non-HTTPS requests anyway)
+  allow_insecure_http: false
   cookie:
     path: /
     domain: ''
