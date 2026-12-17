@@ -75,3 +75,8 @@ background: url(../images/add.png) left center no-repeat;
 white-space: pre-wrap;
 }
 
+
+.pagination {
+    width: inherit;
+    word-wrap: break-word;
+}

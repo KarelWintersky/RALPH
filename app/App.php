@@ -23,6 +23,7 @@ final class App extends BaseApp
     private string $configFile = '';
     private string $baseDir = '';
     private ?AuthService $authService = null;
+    private string $cspNonce = '';
 
     /**
      * Defaults for ralph.yaml. Values from the YAML file override these;
@@ -168,7 +169,28 @@ final class App extends BaseApp
      */
     public function startHttp(): void
     {
+        $this->cspNonce = bin2hex(random_bytes(16));
+        $this->sendSecurityHeaders();
+
         $this->authService()->startSession();
+    }
+
+    public function cspNonce(): string
+    {
+        return $this->cspNonce;
+    }
+
+    private function sendSecurityHeaders(): void
+    {
+        header('X-Content-Type-Options: nosniff');
+        header('X-Frame-Options: sameorigin');
+        header(
+            "Content-Security-Policy: default-src 'self'; "
+            . "script-src 'self' 'nonce-{$this->cspNonce}'; "
+            . "style-src 'self' 'unsafe-inline'; "
+            . "img-src 'self' data:; "
+            . "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+        );
     }
 
     public function authService(): AuthService
@@ -210,15 +232,23 @@ final class App extends BaseApp
         $template = $this->presenter();
         $template->setTemplate('pages/error.tpl');
         $template->setRenderType(Template::CONTENT_TYPE_HTML);
+
+        $message = match (true) {
+            $status === 404 => 'The requested page was not found.',
+            $e instanceof \App\Exceptions\HttpException && $e->statusCode() < 500 => $e->getMessage(),
+            default => 'An error occurred.',
+        };
+
         $template->assign([
             'app_name' => (string)$this->getConfig('app.name', 'RALPH'),
             'page_title' => ($status === 404 ? 'Not Found' : 'Error') . ' - ' . $this->getConfig('app.name', 'RALPH'),
             'css' => ['common'],
             'js' => ['jquery'],
+            'csp_nonce' => $this->cspNonce,
             'csrf_token' => session_status() === PHP_SESSION_ACTIVE ? ($_SESSION['_csrf_token'] ?? '') : '',
-            'title' => $status === 404 ? 'Not Found' : 'Error',
+            'title' => $status === 404 ? 'Not Found' : ($status === 403 ? 'Forbidden' : ($status === 405 ? 'Method Not Allowed' : 'Error')),
             'status' => $status,
-            'message' => $status === 404 ? 'The requested page was not found.' : 'An error occurred.',
+            'message' => $message,
             'details' => $debug ? $e->getMessage() : '',
         ]);
 

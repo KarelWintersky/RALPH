@@ -43,6 +43,7 @@ abstract class BaseController
         $presenter->setRenderType(Template::CONTENT_TYPE_HTML);
         $presenter->assign(array_merge([
             'csrf_token' => Csrf::token(),
+            'csp_nonce' => $this->app->cspNonce(),
             'app_name' => (string)$this->app->getConfig('app.name', 'RALPH'),
             'page_title' => (string)$this->app->getConfig('app.name', 'RALPH'),
             'css' => array_values(array_unique(array_merge(['common'], $css))),
@@ -56,6 +57,22 @@ abstract class BaseController
     {
         header('Location: ' . $url, true, $status);
         exit;
+    }
+
+    protected function plainText(string $content, int $status = 200): void
+    {
+        http_response_code($status);
+        header('Content-Type: text/plain; charset=utf-8');
+        echo $content;
+    }
+
+    protected function renderTopRedirect(string $targetUrl): void
+    {
+        $this->renderPage('pages/top_redirect.tpl', [
+            'target_url' => $targetUrl,
+            'page_title' => 'Redirect',
+            'title' => 'Redirect',
+        ]);
     }
 
     protected function escape(string $value, ?string $charset = null): string
