@@ -1,0 +1,9 @@
+/original/
+/vendor/
+/.idea/
+/ralph.yaml
+/ralph.sqlite
+/cache/*
+!/cache/.gitkeep
+/logs/*
+!/logs/.gitkeep

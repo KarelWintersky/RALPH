@@ -1,0 +1,205 @@
+<?php
+declare(strict_types=1);
+
+namespace App;
+
+use Arris\App as BaseApp;
+use Arris\AppLogger;
+use Arris\AppLogger\Monolog\Handler\StreamHandler;
+use Arris\AppLogger\Monolog\Logger as MonologLogger;
+use Arris\Presenter\Template;
+use Psr\Log\LoggerInterface;
+use RuntimeException;
+use Throwable;
+
+/**
+ * Application bootstrap, config loader and service registry.
+ */
+final class App extends BaseApp
+{
+    private static ?self $booted = null;
+
+    private string $configFile = '';
+    private string $baseDir = '';
+
+    /**
+     * Defaults for ralph.yaml. Values from the YAML file override these;
+     * an explicit `null` in YAML removes a key.
+     */
+    protected function getDefaultConfig(): array
+    {
+        return [
+            'app' => [
+                'name' => 'RALPH',
+                'debug' => false,
+            ],
+            'paths' => [
+                'templates' => 'templates',
+                'cache' => 'cache',
+                'logs' => 'logs',
+            ],
+            'auth' => [
+                'required' => false,
+                'sqlite_path' => 'ralph.sqlite',
+                'session_name' => 'ralph',
+                'remember_ttl' => 2592000,
+                'cookie' => [
+                    'path' => '/',
+                    'domain' => '',
+                    'secure' => 'auto',
+                    'httponly' => true,
+                    'samesite' => 'Lax',
+                ],
+            ],
+            'servers' => [],
+            'seperator' => ':',
+            'showEmptyNamespaceAsKey' => false,
+            'hideEmptyDBs' => false,
+            'faster' => false,
+            'maxkeylen' => 100,
+            'count_elements_page' => 100,
+            'keys' => false,
+            'scansize' => 1000,
+            'scanmax' => 0,
+            'serialization' => [],
+        ];
+    }
+
+    /**
+     * Boot the application: resolve and load the config, normalize paths,
+     * initialize logging and register core services.
+     */
+    public static function boot(?string $configFile = null): static
+    {
+        if (static::$booted instanceof self) {
+            return static::$booted;
+        }
+
+        static::setApplicationClass(static::class);
+
+        $resolved = static::resolveConfigFile($configFile);
+        $app = static::getInstance([$resolved]);
+
+        $app->configFile = $resolved;
+        $app->baseDir = dirname($resolved);
+        static::$booted = $app;
+
+        $app->normalizePaths();
+        $app->bootLogger();
+        $app->registerServices();
+
+        return $app;
+    }
+
+    /**
+     * Config path resolution: explicit argument -> RALPH_CONFIG env -> ./ralph.yaml.
+     */
+    private static function resolveConfigFile(?string $configFile): string
+    {
+        $envPath = getenv('RALPH_CONFIG');
+        if ($configFile === null || $configFile === '') {
+            $configFile = ($envPath !== false && $envPath !== '')
+                ? $envPath
+                : dirname(__DIR__) . '/ralph.yaml';
+        }
+
+        $resolved = realpath($configFile);
+        if ($resolved === false || !is_file($resolved)) {
+            throw new RuntimeException(sprintf('Configuration file not found: %s', $configFile));
+        }
+
+        return $resolved;
+    }
+
+    /**
+     * Resolve relative paths from the config against the directory containing ralph.yaml.
+     */
+    private function normalizePaths(): void
+    {
+        foreach (['paths.templates', 'paths.cache', 'paths.logs', 'auth.sqlite_path'] as $key) {
+            $value = $this->getConfig($key);
+            if (is_string($value) && $value !== '' && !str_starts_with($value, '/')) {
+                $this->setConfig($key, $this->baseDir . '/' . ltrim($value, '/'));
+            }
+        }
+    }
+
+    private function bootLogger(): void
+    {
+        $logsDir = (string)$this->getConfig('paths.logs');
+        if ($logsDir !== '' && !is_dir($logsDir)) {
+            @mkdir($logsDir, 0775, true);
+        }
+
+        $level = $this->getConfig('app.debug', false)
+            ? MonologLogger::DEBUG
+            : MonologLogger::INFO;
+
+        AppLogger::init((string)$this->getConfig('app.name', 'RALPH'), '', [
+            'default_logfile_path' => rtrim($logsDir, '/') . '/',
+            'default_log_level' => $level,
+            'default_log_file' => 'ralph.log',
+            'deferred_scope_creation' => true,
+            'deferred_scope_separate_files' => false,
+        ]);
+
+        AppLogger::addScope('app', [
+            ['ralph.log', $level, ['handler' => StreamHandler::class]],
+        ]);
+    }
+
+    private function registerServices(): void
+    {
+        $this->addService('logger', $this->logger());
+        $this->addService('presenter', $this->presenter());
+    }
+
+    public function logger(string $scope = 'app'): LoggerInterface
+    {
+        return AppLogger::scope($scope);
+    }
+
+    public function presenter(array $options = []): Template
+    {
+        return Template::make(array_merge([
+            'setTemplateDir' => (string)$this->getConfig('paths.templates'),
+            'setCompileDir' => (string)$this->getConfig('paths.cache') . '/smarty',
+            'setConfigDir' => (string)$this->getConfig('paths.templates'),
+            'setForceCompile' => (bool)$this->getConfig('app.debug', false),
+        ], $options), $this->logger());
+    }
+
+    public function baseDir(?string $append = null): string
+    {
+        return $append === null ? $this->baseDir : $this->baseDir . '/' . ltrim($append, '/');
+    }
+
+    public function configFile(): string
+    {
+        return $this->configFile;
+    }
+
+    /**
+     * Render an error page through the presenter.
+     */
+    public function renderError(Throwable $e, int $status = 500): void
+    {
+        $this->logger()->error($e->getMessage(), ['exception' => $e]);
+
+        http_response_code($status);
+
+        $debug = (bool)$this->getConfig('app.debug', false);
+
+        $template = $this->presenter();
+        $template->setTemplate('pages/error.tpl');
+        $template->setRenderType(Template::CONTENT_TYPE_HTML);
+        $template->assign([
+            'title' => $status === 404 ? 'Not Found' : 'Error',
+            'status' => $status,
+            'message' => $status === 404 ? 'The requested page was not found.' : 'An error occurred.',
+            'details' => $debug ? $e->getMessage() : '',
+        ]);
+
+        echo $template->render();
+    }
+}

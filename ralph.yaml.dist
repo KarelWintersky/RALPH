@@ -1,0 +1,49 @@
+# RALPH configuration
+# Copy this file to ralph.yaml and adjust to your environment.
+# The path to ralph.yaml can be overridden by nginx:
+#   fastcgi_param RALPH_CONFIG /path/to/ralph.yaml;
+# All relative paths are resolved from the directory containing this file.
+
+app:
+  name: RALPH
+  debug: false
+
+paths:
+  templates: templates
+  cache: cache
+  logs: logs
+
+auth:
+  # false: no authentication required (open instance)
+  required: false
+  sqlite_path: ralph.sqlite
+  session_name: ralph
+  # remember-me lifetime, seconds (0 = disabled)
+  remember_ttl: 2592000
+  cookie:
+    path: /
+    domain: ''
+    # auto: secure only over HTTPS
+    secure: auto
+    httponly: true
+    samesite: Lax
+
+servers:
+  - name: local server
+    host: 127.0.0.1
+    port: 6379
+    filter: '*'
+    scheme: tcp
+    path: ''
+    hide: false
+
+seperator: ':'
+showEmptyNamespaceAsKey: false
+hideEmptyDBs: false
+faster: false
+maxkeylen: 100
+count_elements_page: 100
+keys: false
+scansize: 1000
+scanmax: 0
+serialization: {}

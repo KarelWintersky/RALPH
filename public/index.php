@@ -1,0 +1,31 @@
+<?php
+declare(strict_types=1);
+
+use App\App;
+use Arris\AppRouter;
+use Arris\Exceptions\AppRouterMethodNotAllowedException;
+use Arris\Exceptions\AppRouterNotFoundException;
+
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+try {
+    $app = App::boot();
+
+    AppRouter::init(logger: $app->logger());
+    require dirname(__DIR__) . '/app/Http/Routes.php';
+    AppRouter::dispatch();
+} catch (Throwable $e) {
+    $status = match (true) {
+        $e instanceof AppRouterNotFoundException => 404,
+        $e instanceof AppRouterMethodNotAllowedException => 405,
+        default => 500,
+    };
+
+    if (isset($app) && $app instanceof App) {
+        $app->renderError($e, $status);
+    } else {
+        http_response_code($status);
+        header('Content-Type: text/html; charset=utf-8');
+        echo '<!doctype html><html><head><meta charset="utf-8"><title>Error</title></head><body><h1>Error</h1></body></html>';
+    }
+}
