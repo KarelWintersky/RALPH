@@ -72,10 +72,6 @@ final class KeyService
 
         $raw = [];
         foreach ($keys as $key) {
-            if (strlen($key) > $maxKeyLen) {
-                continue;
-            }
-
             $parts = explode($separator, $key);
             if ($showEmptyNamespaceAsKey && $parts !== [] && end($parts) === '') {
                 array_pop($parts);
@@ -101,7 +97,7 @@ final class KeyService
             unset($d);
         }
 
-        $items = $this->convertNodes($raw, '', $separator, $currentKey);
+        $items = $this->convertNodes($raw, '', $separator, $currentKey, $maxKeyLen);
 
         return [
             'items' => $items,
@@ -114,8 +110,13 @@ final class KeyService
      * @param array<string, mixed> $raw
      * @return array<int, array<string, mixed>>
      */
-    private function convertNodes(array $raw, string $prefix, string $separator, ?string $currentKey): array
-    {
+    private function convertNodes(
+        array $raw,
+        string $prefix,
+        string $separator,
+        ?string $currentKey,
+        int $maxKeyLen
+    ): array {
         $nodes = [];
         $names = array_keys($raw);
         $lastIndex = count($names) - 1;
@@ -165,6 +166,8 @@ final class KeyService
                 if ($displayName === '') {
                     $displayName = '<empty>';
                     $classes[] = 'empty';
+                } elseif ($maxKeyLen > 0 && strlen($displayName) > $maxKeyLen) {
+                    $displayName = substr($displayName, 0, max(8, $maxKeyLen)) . '...';
                 }
 
                 $nodes[] = [
@@ -184,9 +187,14 @@ final class KeyService
             }
 
             if ($childrenRaw !== []) {
+                $displayFolderName = $name;
+                if ($maxKeyLen > 0 && strlen($displayFolderName) > $maxKeyLen) {
+                    $displayFolderName = substr($displayFolderName, 0, max(8, $maxKeyLen)) . '...';
+                }
+
                 $nodes[] = [
                     'type' => 'folder',
-                    'name_html' => Formatter::html($name, $charset),
+                    'name_html' => Formatter::html($displayFolderName, $charset),
                     'fullkey_html' => Formatter::html($fullkey, $charset),
                     'collapsed' => $fullkey !== '',
                     'is_last' => $islast,
@@ -198,7 +206,7 @@ final class KeyService
                             'tree' => $fullkey . $separator,
                         ])
                         : '',
-                    'children' => $this->convertNodes($childrenRaw, $fullkey, $separator, $currentKey),
+                    'children' => $this->convertNodes($childrenRaw, $fullkey, $separator, $currentKey, $maxKeyLen),
                 ];
             }
         }

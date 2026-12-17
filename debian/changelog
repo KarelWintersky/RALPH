@@ -1,3 +1,9 @@
+ralph (0.0.9) unstable; urgency=medium
+
+  * Show keys longer than maxkeylen in the tree (truncated) so they can be managed and deleted; previously such keys were invisible and could not be selected/deleted.
+
+ -- Karel Wintersky <karel.wintersky@gmail.com>  Fri, 18 Dec 2026 00:30:00 +0300
+
 ralph (0.0.8) unstable; urgency=medium
 
   * Fix deletion of keys/values/trees/batch: treat absent Arris\Request fields as empty string, not null (keys were not deleted without explicit type).
