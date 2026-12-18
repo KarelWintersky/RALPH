@@ -9,4 +9,5 @@ cache/*
 !/cache/.gitkeep
 logs/*
 !/logs/.gitkeep
+composer.lock
 
