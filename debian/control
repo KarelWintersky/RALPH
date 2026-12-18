@@ -2,13 +2,13 @@ Source: ralph
 Section: web
 Priority: optional
 Maintainer: Karel Wintersky <karel.wintersky@gmail.com>
-Build-Depends: debhelper-compat (= 13), composer
+Build-Depends: debhelper-compat (= 13)
 Standards-Version: 4.6.2
 Rules-Requires-Root: no
 
 Package: ralph
 Architecture: all
-Depends: php-cli, php-curl, php-intl, php-mbstring, php-sqlite3, php-xml, ${misc:Depends}
+Depends: php-cli, php-curl, php-intl, php-mbstring, php-sqlite3, php-xml, php-redis, ${misc:Depends}
 Recommends: nginx | apache2, redis-server
 Description: Redis administration web interface built on Arris µFramework
  RALPH is a web interface to manage Redis databases, rewritten on top of the
