@@ -13,13 +13,15 @@
         "ext-pdo_sqlite": "*",
         "ext-readline": "*",
         "ext-simplexml": "*",
-        "karelwintersky/arris": "^2",
+        "karelwintersky/arris": "^2.400",
         "karelwintersky/arris.auth": "^0.99",
-        "karelwintersky/arris.config": "^2",
+        "karelwintersky/arris.config": "^2.0.1",
         "karelwintersky/arris.logger": "^2",
         "karelwintersky/arris.presenter": "^1.99",
         "karelwintersky/arris.request": "^1",
-        "karelwintersky/arris.router": "^2",
+        "karelwintersky/arris.router": "^2.8",
+        "karelwintersky/arris.toolkit.callbacks": "*",
+        "karelwintersky/arris.entity": "2.0.0",
         "laravel/prompts": "^0.3",
         "predis/predis": "^2.4",
         "symfony/yaml": "^6.4.50 || ^7.4.23"
@@ -33,6 +35,7 @@
         ]
     },
     "config": {
+        "secure-http": true,
         "optimize-autoloader": true,
         "platform-check": false,
         "sort-packages": true,
@@ -42,94 +45,9 @@
     },
     "repositories": [
         {
-            "type": "path",
-            "url": "/var/www.arris/Arris",
-            "options": {
-                "symlink": true,
-                "versions": {
-                    "karelwintersky/arris": "2.400.0"
-                }
-            }
+            "type": "composer",
+            "url": "https://satisfactor.wintersky.ru"
         },
-        {
-            "type": "path",
-            "url": "/var/www.arris/Arris.Config",
-            "options": {
-                "symlink": true,
-                "versions": {
-                    "karelwintersky/arris.config": "2.0.1"
-                }
-            }
-        },
-        {
-            "type": "path",
-            "url": "/var/www.arris/Arris.AppRouter",
-            "options": {
-                "symlink": true,
-                "versions": {
-                    "karelwintersky/arris.router": "2.8.0"
-                }
-            }
-        },
-        {
-            "type": "path",
-            "url": "/var/www.arris/Arris.Toolkit.Callbacks",
-            "options": {
-                "symlink": true,
-                "versions": {
-                    "karelwintersky/arris.toolkit.callbacks": "1.0.0"
-                }
-            }
-        },
-        {
-            "type": "path",
-            "url": "/var/www.arris/Arris.Request",
-            "options": {
-                "symlink": true,
-                "versions": {
-                    "karelwintersky/arris.request": "1.0.0"
-                }
-            }
-        },
-        {
-            "type": "path",
-            "url": "/var/www.arris/Arris.Presenter",
-            "options": {
-                "symlink": true,
-                "versions": {
-                    "karelwintersky/arris.presenter": "1.99.100"
-                }
-            }
-        },
-        {
-            "type": "path",
-            "url": "/var/www.arris/Arris.Entity",
-            "options": {
-                "symlink": true,
-                "versions": {
-                    "karelwintersky/arris.entity": "2.0.0"
-                }
-            }
-        },
-        {
-            "type": "path",
-            "url": "/var/www.arris/Arris.Auth",
-            "options": {
-                "symlink": true,
-                "versions": {
-                    "karelwintersky/arris.auth": "0.99.2"
-                }
-            }
-        },
-        {
-            "type": "path",
-            "url": "/var/www.arris/Arris.AppLogger",
-            "options": {
-                "symlink": true,
-                "versions": {
-                    "karelwintersky/arris.logger": "2.2.1"
-                }
-            }
-        }
+        { "packagist.org": false }
     ]
 }
